@@ -97,7 +97,7 @@ public class CandidatController {
     }
 
     // PUT /api/candidat-info/ - Update current candidat info
-    @PutMapping("/candidat-info/")
+    @PutMapping("/candidat/")
     public ResponseEntity<CandidatResponse> updateCandidatInfo(
             @RequestHeader("Authorization") String authHeader,
             @RequestBody Map<String, Object> candidatData) {
