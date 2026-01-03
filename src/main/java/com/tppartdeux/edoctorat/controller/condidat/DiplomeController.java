@@ -1,5 +1,7 @@
 package com.tppartdeux.edoctorat.controller.condidat;
 
+import com.tppartdeux.edoctorat.dto.candidat.DiplomeResponse;
+import com.tppartdeux.edoctorat.service.DtoMapperService;
 import com.tppartdeux.edoctorat.service.candidat.DiplomeService;
 import com.tppartdeux.edoctorat.model.candidat.Diplome;
 import com.tppartdeux.edoctorat.service.candidat.CandidatService;
@@ -11,6 +13,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/candidat/diplomes")
@@ -18,63 +21,88 @@ import java.util.List;
 @CrossOrigin(origins = "*")
 public class DiplomeController {
 
-  @Autowired
   private final DiplomeService diplomeService;
-  @Autowired
   private final CandidatService candidatService;
+  private final DtoMapperService dtoMapperService;
 
   // CRUD Functions
   // Ajouter une diplome
   @PostMapping
-  public ResponseEntity<Diplome> create(@RequestBody Diplome diplome) {
+  public ResponseEntity<DiplomeResponse> create(@RequestBody Diplome diplome) {
     Diplome created = diplomeService.create(diplome);
-    return new ResponseEntity<>(created, HttpStatus.CREATED);
+    DiplomeResponse response = dtoMapperService.toDiplomeResponse(created, null);
+    return new ResponseEntity<>(response, HttpStatus.CREATED);
+
   }
 
   // Read All
   @GetMapping
   
-  public ResponseEntity<List<Diplome>> findAllDip() {
+  public ResponseEntity<List<DiplomeResponse>> findAllDip() {
     List<Diplome> diplomes = diplomeService.findAll();
-    return ResponseEntity.ok(diplomes);
+    List<DiplomeResponse> responses = diplomes.stream()
+        .map(d -> dtoMapperService.toDiplomeResponse(d, null))
+        .collect(Collectors.toList());
+    return ResponseEntity.ok(responses);
+
   }
 
   // Read By ID
   @GetMapping("/{id}")
-  public ResponseEntity<Diplome> findById(@PathVariable Long id) {
+  public ResponseEntity<DiplomeResponse> findById(@PathVariable Long id) {
     return diplomeService.findById(id)
-        .map(ResponseEntity::ok)
+        .map(diplome -> ResponseEntity.ok(dtoMapperService.toDiplomeResponse(diplome, null)))
         .orElse(ResponseEntity.notFound().build());
   }
 
   // Read By Candidat
-  @GetMapping("/candidat/{candidatId}")
-  public ResponseEntity<List<Diplome>> findByCandidat(@PathVariable Long candidatId) {
+  
+
+  public ResponseEntity<List<DiplomeResponse>> findByCandidat(@PathVariable Long candidatId) {
     return candidatService.findById(candidatId)
-        .map(candidat -> ResponseEntity.ok(diplomeService.findByCandidat(candidat)))
+        .map(candidat -> {
+          List<Diplome> diplomes = diplomeService.findByCandidat(candidat);
+          List<DiplomeResponse> responses = diplomes.stream()
+              .map(d -> dtoMapperService.toDiplomeResponse(d, null))
+              .collect(Collectors.toList());
+          return ResponseEntity.ok(responses);
+        })
+
         .orElse(ResponseEntity.notFound().build());
   }
 
   // Read By Type
-  @GetMapping("/type/{type}")
-  public ResponseEntity<List<Diplome>> findByType(@PathVariable String type) {
+  
+
+  public ResponseEntity<List<DiplomeResponse>> findByType(@PathVariable String type) {
     List<Diplome> diplomes = diplomeService.findByType(type);
-    return ResponseEntity.ok(diplomes);
+    List<DiplomeResponse> responses = diplomes.stream()
+        .map(d -> dtoMapperService.toDiplomeResponse(d, null))
+        .collect(Collectors.toList());
+    return ResponseEntity.ok(responses);
+
   }
 
   // Read By Pays
-  @GetMapping("/pays/{pays}")
-  public ResponseEntity<List<Diplome>> findByPays(@PathVariable String pays) {
+  
+
+  public ResponseEntity<List<DiplomeResponse>> findByPays(@PathVariable String pays) {
     List<Diplome> diplomes = diplomeService.findByPays(pays);
-    return ResponseEntity.ok(diplomes);
+    List<DiplomeResponse> responses = diplomes.stream()
+        .map(d -> dtoMapperService.toDiplomeResponse(d, null))
+        .collect(Collectors.toList());
+    return ResponseEntity.ok(responses);
+
   }
 
   // Update
-  @PutMapping("/{id}")
-  public ResponseEntity<Diplome> update(@PathVariable Long id, @RequestBody Diplome diplome) {
+  
+
+  public ResponseEntity<DiplomeResponse> update(@PathVariable Long id, @RequestBody Diplome diplome) {
     try {
       Diplome updated = diplomeService.update(id, diplome);
-      return ResponseEntity.ok(updated);
+      DiplomeResponse response = dtoMapperService.toDiplomeResponse(updated, null);
+      return ResponseEntity.ok(response);
     } catch (RuntimeException e) {
       return ResponseEntity.notFound().build();
     }

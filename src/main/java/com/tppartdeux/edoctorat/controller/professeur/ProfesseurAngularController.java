@@ -55,7 +55,13 @@ public class ProfesseurAngularController {
     public ResponseEntity<ResultDTO<SujetResponse>> getSujets(
             @RequestHeader("Authorization") String authHeader) {
         try {
-            String token = authHeader.replace("Bearer ", "");
+            if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+                return ResponseEntity.status(401).build();
+            }
+            String token = authHeader.substring(7);
+            if (!jwtTokenService.validateToken(token)) {
+                return ResponseEntity.status(401).build();
+            }
             String username = jwtTokenService.getUsernameFromToken(token);
             User user = userService.findByUsername(username).orElse(null);
             if (user == null) {

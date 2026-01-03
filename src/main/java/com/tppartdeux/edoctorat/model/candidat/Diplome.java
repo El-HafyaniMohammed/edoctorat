@@ -45,7 +45,7 @@ public class Diplome {
 
     private Double moyenGenerale;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @ManyToOne(fetch = FetchType.EAGER, optional = false)
     @JoinColumn(name = "candidat_candidat_fk", nullable = false)
     private Candidat candidat;
 }
